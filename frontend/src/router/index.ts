@@ -28,12 +28,111 @@ const routes: RouteRecordRaw[] = [
 
   // ==================== Public Routes ====================
   {
-    path: '/home',
-    name: 'Home',
-    component: () => import('@/views/HomeView.vue'),
+    path: '/',
+    alias: '/home',
+    name: 'PublicHome',
+    component: () => import('@/views/public/PublicSiteView.vue'),
     meta: {
       requiresAuth: false,
       title: 'Home'
+    }
+  },
+  {
+    path: '/pricing',
+    alias: '/en/pricing',
+    name: 'PublicPricing',
+    component: () => import('@/views/public/PublicSiteView.vue'),
+    meta: {
+      requiresAuth: false,
+      title: 'Pricing'
+    }
+  },
+  {
+    path: '/console',
+    alias: ['/en/console', '/dashboard-preview'],
+    name: 'PublicConsole',
+    component: () => import('@/views/public/PublicSiteView.vue'),
+    meta: {
+      requiresAuth: false,
+      title: 'Console'
+    }
+  },
+  {
+    path: '/docs',
+    alias: ['/en/docs', '/tutorial', '/guide', '/getting-started', '/docs/getting-started', '/docs/sdk'],
+    name: 'PublicDocs',
+    component: () => import('@/views/public/PublicSiteView.vue'),
+    meta: {
+      requiresAuth: false,
+      title: 'Docs'
+    }
+  },
+  {
+    path: '/models',
+    alias: '/en/models',
+    name: 'PublicModels',
+    component: () => import('@/views/public/PublicSiteView.vue'),
+    meta: {
+      requiresAuth: false,
+      title: 'Models'
+    }
+  },
+  {
+    path: '/faq',
+    alias: ['/en/faq', '/support', '/help'],
+    name: 'PublicFaq',
+    component: () => import('@/views/public/PublicSiteView.vue'),
+    meta: {
+      requiresAuth: false,
+      title: 'FAQ'
+    }
+  },
+  {
+    path: '/status',
+    name: 'PublicStatus',
+    component: () => import('@/views/public/PublicSiteView.vue'),
+    meta: {
+      requiresAuth: false,
+      title: 'Status'
+    }
+  },
+  {
+    path: '/contact',
+    name: 'PublicContact',
+    component: () => import('@/views/public/PublicSiteView.vue'),
+    meta: {
+      requiresAuth: false,
+      title: 'Contact'
+    }
+  },
+  {
+    path: '/privacy',
+    alias: '/en/privacy',
+    name: 'PublicPrivacy',
+    component: () => import('@/views/public/PublicSiteView.vue'),
+    meta: {
+      requiresAuth: false,
+      title: 'Privacy Policy'
+    }
+  },
+  {
+    path: '/terms',
+    alias: '/en/terms',
+    name: 'PublicTerms',
+    component: () => import('@/views/public/PublicSiteView.vue'),
+    meta: {
+      requiresAuth: false,
+      title: 'Terms'
+    }
+  },
+  {
+    path: '/cookies',
+    alias: '/en/cookies',
+    name: 'PublicCookies',
+    component: () => import('@/views/public/PublicSiteView.vue'),
+    meta: {
+      requiresAuth: false,
+      title: 'Cookie Policy'
     }
   },
   {
@@ -155,10 +254,6 @@ const routes: RouteRecordRaw[] = [
   },
 
   // ==================== User Routes ====================
-  {
-    path: '/',
-    redirect: '/home'
-  },
   {
     path: '/dashboard',
     name: 'Dashboard',
@@ -668,6 +763,36 @@ let authInitialized = false
 const navigationLoading = useNavigationLoadingState()
 // 延迟初始化预加载，传入 router 实例
 let routePrefetch: ReturnType<typeof useRoutePrefetch> | null = null
+const BACKEND_MODE_PUBLIC_SITE_PATHS = [
+  '/',
+  '/home',
+  '/pricing',
+  '/en/pricing',
+  '/console',
+  '/en/console',
+  '/dashboard-preview',
+  '/docs',
+  '/en/docs',
+  '/tutorial',
+  '/guide',
+  '/getting-started',
+  '/docs/getting-started',
+  '/docs/sdk',
+  '/models',
+  '/en/models',
+  '/faq',
+  '/en/faq',
+  '/support',
+  '/help',
+  '/status',
+  '/contact',
+  '/privacy',
+  '/en/privacy',
+  '/terms',
+  '/en/terms',
+  '/cookies',
+  '/en/cookies',
+]
 const BACKEND_MODE_ALLOWED_PATHS = ['/login', '/key-usage', '/setup', '/payment/result', '/payment/airwallex', '/legal']
 const BACKEND_MODE_CALLBACK_PATHS = [
   '/auth/callback',
@@ -678,7 +803,15 @@ const BACKEND_MODE_CALLBACK_PATHS = [
 ]
 const BACKEND_MODE_PENDING_AUTH_PATHS = ['/register', '/email-verify']
 
+function getDefaultDashboardPath(isAdmin: boolean): string {
+  return isAdmin ? '/admin/dashboard' : '/dashboard'
+}
+
 function isBackendModePublicRouteAllowed(path: string, hasPendingAuthSession: boolean): boolean {
+  if (BACKEND_MODE_PUBLIC_SITE_PATHS.includes(path)) {
+    return true
+  }
+
   if (BACKEND_MODE_ALLOWED_PATHS.some((allowedPath) => path === allowedPath || path.startsWith(allowedPath))) {
     return true
   }
@@ -733,14 +866,7 @@ router.beforeEach((to, _from, next) => {
   if (!requiresAuth) {
     // If already authenticated and trying to access login/register, redirect to appropriate dashboard
     if (authStore.isAuthenticated && (to.path === '/login' || to.path === '/register')) {
-      // In backend mode, non-admin users should NOT be redirected away from login
-      // (they are blocked from all protected routes, so redirecting would cause a loop)
-      if (appStore.backendModeEnabled && !authStore.isAdmin) {
-        next()
-        return
-      }
-      // Admin users go to admin dashboard, regular users go to user dashboard
-      next(authStore.isAdmin ? '/admin/dashboard' : '/dashboard')
+      next(getDefaultDashboardPath(authStore.isAdmin))
       return
     }
     // Backend mode: block public pages for unauthenticated users (except login, key-usage, setup)
@@ -767,17 +893,21 @@ router.beforeEach((to, _from, next) => {
 
   // Check admin requirement
   if (requiresAdmin && !authStore.isAdmin) {
-    // User is authenticated but not admin, redirect to user dashboard
-    next('/dashboard')
+    next(getDefaultDashboardPath(false))
     return
   }
 
+  // The user-facing product no longer exposes a dedicated subscriptions page.
+  if (!authStore.isAdmin && to.path === '/subscriptions') {
+    next('/dashboard')
+    return
+  }
 
   // Check payment requirement (internal payment system only)
   if (to.meta.requiresPayment) {
     const paymentEnabled = appStore.cachedPublicSettings?.payment_enabled
     if (!paymentEnabled) {
-      next(authStore.isAdmin ? '/admin/dashboard' : '/dashboard')
+      next(getDefaultDashboardPath(authStore.isAdmin))
       return
     }
   }
@@ -785,7 +915,7 @@ router.beforeEach((to, _from, next) => {
   if (to.meta.requiresRiskControl) {
     const riskControlEnabled = appStore.cachedPublicSettings?.risk_control_enabled === true
     if (!riskControlEnabled) {
-      next(authStore.isAdmin ? '/admin/settings' : '/dashboard')
+      next(authStore.isAdmin ? '/admin/settings' : getDefaultDashboardPath(false))
       return
     }
   }
@@ -802,20 +932,23 @@ router.beforeEach((to, _from, next) => {
 
     if (restrictedPaths.some((path) => to.path.startsWith(path))) {
       // 简易模式下访问受限页面,重定向到仪表板
-      next(authStore.isAdmin ? '/admin/dashboard' : '/dashboard')
+      next(getDefaultDashboardPath(authStore.isAdmin))
       return
     }
   }
 
-  // Backend mode: admin gets full access, non-admin blocked
+  // Backend mode: admin gets full access, non-admin users use the user console.
   if (appStore.backendModeEnabled) {
-    if (authStore.isAuthenticated && authStore.isAdmin) {
-      next()
-      return
+    if (!authStore.isAuthenticated) {
+      const isAllowed = isBackendModePublicRouteAllowed(to.path, authStore.hasPendingAuthSession)
+      if (!isAllowed) {
+        next('/login')
+        return
+      }
     }
-    const isAllowed = isBackendModePublicRouteAllowed(to.path, authStore.hasPendingAuthSession)
-    if (!isAllowed) {
-      next('/login')
+
+    if (authStore.isAuthenticated && !authStore.isAdmin && to.path.startsWith('/admin')) {
+      next(getDefaultDashboardPath(false))
       return
     }
   }

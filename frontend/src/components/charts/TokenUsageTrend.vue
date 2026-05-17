@@ -1,6 +1,6 @@
 <template>
-  <div class="card p-4">
-    <h3 class="mb-4 text-sm font-semibold text-gray-900 dark:text-white">
+  <div class="rounded-2xl border border-orange-100 bg-white p-5 shadow-lg shadow-orange-950/[0.035]">
+    <h3 class="mb-4 text-sm font-semibold text-slate-900">
       {{ t('admin.dashboard.tokenUsageTrend') }}
     </h3>
     <div v-if="loading" class="flex h-48 items-center justify-center">
@@ -11,7 +11,7 @@
     </div>
     <div
       v-else
-      class="flex h-48 items-center justify-center text-sm text-gray-500 dark:text-gray-400"
+      class="flex h-48 items-center justify-center rounded-2xl bg-[#fffaf5] text-sm text-slate-500 ring-1 ring-orange-100"
     >
       {{ t('admin.dashboard.noDataAvailable') }}
     </div>
@@ -59,13 +59,13 @@ const isDarkMode = computed(() => {
 })
 
 const chartColors = computed(() => ({
-  text: isDarkMode.value ? '#e5e7eb' : '#374151',
-  grid: isDarkMode.value ? '#374151' : '#e5e7eb',
-  input: '#3b82f6',
-  output: '#10b981',
-  cacheCreation: '#f59e0b',
-  cacheRead: '#06b6d4',
-  cacheHitRate: '#8b5cf6'
+  text: isDarkMode.value ? '#e5e7eb' : '#475569',
+  grid: isDarkMode.value ? '#374151' : '#fed7aa',
+  input: '#d87757',
+  output: '#2a9d8f',
+  cacheCreation: '#f4a261',
+  cacheRead: '#475569',
+  cacheHitRate: '#c55d3d'
 }))
 
 const chartData = computed(() => {

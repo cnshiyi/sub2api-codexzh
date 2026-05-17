@@ -732,6 +732,116 @@
   .table-wrapper thead.sticky {
     box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
   }
+
+  /* ============ CodexZH-style user console shell ============ */
+  .user-console-theme {
+    color-scheme: light;
+  }
+
+  .user-console-theme :where(.card, .glass-card, .modal-content, .dialog-container) {
+    @apply border-orange-100 bg-white text-slate-900 shadow-lg shadow-orange-950/[0.04];
+  }
+
+  .user-console-theme :where(.card-header, .card-footer, .modal-header, .modal-footer, .dialog-header, .dialog-footer) {
+    @apply border-orange-100 bg-white text-slate-900;
+  }
+
+  .user-console-theme :where(.card-body, .modal-body, .dialog-body) {
+    @apply bg-white text-slate-700;
+  }
+
+  .user-console-theme :where(.btn) {
+    @apply rounded-xl font-semibold focus:ring-[#d87757]/25 focus:ring-offset-[#fffaf5];
+  }
+
+  .user-console-theme :where(.btn-primary) {
+    @apply bg-gradient-to-r from-[#d87757] to-[#c55d3d] text-white shadow-lg shadow-orange-950/15 hover:brightness-105;
+  }
+
+  .user-console-theme :where(.btn-secondary, .btn-ghost) {
+    @apply border border-orange-100 bg-white text-slate-700 shadow-sm hover:bg-orange-50 hover:text-[#d87757];
+  }
+
+  .user-console-theme :where(.input, input[type='text'], input[type='email'], input[type='password'], input[type='number'], textarea, select) {
+    @apply border-orange-100 bg-[#fffaf5] text-slate-900 placeholder:text-slate-400 focus:border-[#d87757]/50 focus:bg-white focus:ring-[#d87757]/15;
+  }
+
+  .user-console-theme :where(.input-label) {
+    @apply text-slate-700;
+  }
+
+  .user-console-theme :where(.input-hint) {
+    @apply text-slate-500;
+  }
+
+  .user-console-theme :where(.badge, .badge-primary, .badge-gray, .badge-purple) {
+    @apply bg-orange-50 text-[#d87757] ring-1 ring-orange-100;
+  }
+
+  .user-console-theme :where(.badge-success) {
+    @apply bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100;
+  }
+
+  .user-console-theme :where(.badge-warning) {
+    @apply bg-amber-50 text-amber-700 ring-1 ring-amber-100;
+  }
+
+  .user-console-theme :where(.badge-danger) {
+    @apply bg-rose-50 text-rose-700 ring-1 ring-rose-100;
+  }
+
+  .user-console-theme :where(.code) {
+    @apply bg-orange-50 text-[#d87757] ring-1 ring-orange-100;
+  }
+
+  .user-console-theme :where(.tabs) {
+    @apply bg-orange-50 ring-1 ring-orange-100;
+  }
+
+  .user-console-theme :where(.tab-active) {
+    @apply bg-white text-[#d87757] shadow-sm;
+  }
+
+  .user-console-theme :where(.table-scroll-container) {
+    border-color: rgb(255 237 213);
+    background-color: #ffffff;
+    box-shadow: 0 10px 15px -3px rgb(67 20 7 / 0.04), 0 4px 6px -4px rgb(67 20 7 / 0.04);
+  }
+
+  .user-console-theme :where(.table-scroll-container thead, .table-header) {
+    @apply bg-[#fffaf5] text-slate-500;
+  }
+
+  .user-console-theme :where(.table-scroll-container th, .table-scroll-container td) {
+    @apply border-orange-100 text-slate-700;
+  }
+
+  .user-console-theme :where(.table-body) {
+    @apply divide-orange-100;
+    background-color: #ffffff;
+  }
+
+  .user-console-theme :where(tbody tr:hover) {
+    @apply bg-orange-50/60;
+  }
+
+  .user-console-theme [class~='rounded-lg'][class~='border-gray-200'] {
+    border-color: rgb(255 237 213);
+    background-color: #ffffff;
+    box-shadow: 0 1px 2px 0 rgb(67 20 7 / 0.03);
+  }
+
+  .user-console-theme :where(.text-primary-600, .text-blue-600, .text-indigo-600, .text-purple-600) {
+    color: #d87757;
+  }
+
+  .user-console-theme :where(.bg-primary-50, .bg-blue-50, .bg-indigo-50, .bg-purple-50) {
+    @apply bg-orange-50;
+  }
+
+  .user-console-theme :where(.border-primary-200, .border-blue-200, .border-indigo-200, .border-purple-200) {
+    @apply border-orange-100;
+  }
 }
 
 @layer utilities {

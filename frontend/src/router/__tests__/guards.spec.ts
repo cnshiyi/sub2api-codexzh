@@ -55,6 +55,10 @@ interface MockAuthState {
   hasPendingAuthSession: boolean
 }
 
+function getDefaultDashboardPath(isAdmin: boolean): string {
+  return isAdmin ? '/admin/dashboard' : '/dashboard'
+}
+
 /**
  * 将 router/index.ts 中 beforeEach 守卫的核心逻辑提取为可测试的函数
  */
@@ -72,13 +76,11 @@ function simulateGuard(
       authState.isAuthenticated &&
       (toPath === '/login' || toPath === '/register')
     ) {
-      if (authState.backendModeEnabled && !authState.isAdmin) {
-        return null
-      }
-      return authState.isAdmin ? '/admin/dashboard' : '/dashboard'
+      return getDefaultDashboardPath(authState.isAdmin)
     }
     if (authState.backendModeEnabled && !authState.isAuthenticated) {
-      const allowed = ['/login', '/key-usage', '/setup', '/payment/result']
+      const publicSitePaths = ['/', '/home', '/pricing', '/en/pricing', '/console', '/en/console', '/dashboard-preview', '/docs', '/en/docs', '/tutorial', '/guide', '/getting-started', '/docs/getting-started', '/docs/sdk', '/models', '/en/models', '/faq', '/en/faq', '/support', '/help', '/status', '/contact', '/privacy', '/en/privacy', '/terms', '/en/terms', '/cookies', '/en/cookies']
+      const allowed = ['/login', '/key-usage', '/setup', '/payment/result', '/payment/airwallex', '/legal']
       const callbackPaths = [
         '/auth/callback',
         '/auth/linuxdo/callback',
@@ -88,6 +90,7 @@ function simulateGuard(
       ]
       const pendingAuthPaths = ['/register', '/email-verify']
       const isAllowed =
+        publicSitePaths.includes(toPath) ||
         allowed.some((path) => toPath === path || toPath.startsWith(path)) ||
         callbackPaths.includes(toPath) ||
         (authState.hasPendingAuthSession && pendingAuthPaths.includes(toPath))
@@ -105,6 +108,11 @@ function simulateGuard(
 
   // 需要管理员但不是管理员
   if (requiresAdmin && !authState.isAdmin) {
+    return getDefaultDashboardPath(false)
+  }
+
+  // 用户侧不再暴露独立订阅页
+  if (!authState.isAdmin && toPath === '/subscriptions') {
     return '/dashboard'
   }
 
@@ -118,30 +126,35 @@ function simulateGuard(
       '/redeem',
     ]
     if (restrictedPaths.some((path) => toPath.startsWith(path))) {
-      return authState.isAdmin ? '/admin/dashboard' : '/dashboard'
+      return getDefaultDashboardPath(authState.isAdmin)
     }
   }
 
-  // Backend mode: admin gets full access, non-admin blocked
+  // Backend mode: admin gets full access, non-admin users use the user console.
   if (authState.backendModeEnabled) {
-    if (authState.isAuthenticated && authState.isAdmin) {
-      return null
+    if (!authState.isAuthenticated) {
+      const publicSitePaths = ['/', '/home', '/pricing', '/en/pricing', '/console', '/en/console', '/dashboard-preview', '/docs', '/en/docs', '/tutorial', '/guide', '/getting-started', '/docs/getting-started', '/docs/sdk', '/models', '/en/models', '/faq', '/en/faq', '/support', '/help', '/status', '/contact', '/privacy', '/en/privacy', '/terms', '/en/terms', '/cookies', '/en/cookies']
+      const allowed = ['/login', '/key-usage', '/setup', '/payment/result', '/payment/airwallex', '/legal']
+      const callbackPaths = [
+        '/auth/callback',
+        '/auth/linuxdo/callback',
+        '/auth/oidc/callback',
+        '/auth/wechat/callback',
+        '/auth/wechat/payment/callback',
+      ]
+      const pendingAuthPaths = ['/register', '/email-verify']
+      const isAllowed =
+        publicSitePaths.includes(toPath) ||
+        allowed.some((path) => toPath === path || toPath.startsWith(path)) ||
+        callbackPaths.includes(toPath) ||
+        (authState.hasPendingAuthSession && pendingAuthPaths.includes(toPath))
+      if (!isAllowed) {
+        return '/login'
+      }
     }
-    const allowed = ['/login', '/key-usage', '/setup', '/payment/result']
-    const callbackPaths = [
-      '/auth/callback',
-      '/auth/linuxdo/callback',
-      '/auth/oidc/callback',
-      '/auth/wechat/callback',
-      '/auth/wechat/payment/callback',
-    ]
-    const pendingAuthPaths = ['/register', '/email-verify']
-    const isAllowed =
-      allowed.some((path) => toPath === path || toPath.startsWith(path)) ||
-      callbackPaths.includes(toPath) ||
-      (authState.hasPendingAuthSession && pendingAuthPaths.includes(toPath))
-    if (!isAllowed) {
-      return '/login'
+
+    if (authState.isAuthenticated && !authState.isAdmin && toPath.startsWith('/admin')) {
+      return getDefaultDashboardPath(false)
     }
   }
 
@@ -330,7 +343,7 @@ describe('路由守卫逻辑', () => {
   })
 
   describe('Backend Mode', () => {
-    it('unauthenticated: /home redirects to /login', () => {
+    it('unauthenticated: public site routes are allowed', () => {
       const authState: MockAuthState = {
         isAuthenticated: false,
         isAdmin: false,
@@ -338,8 +351,10 @@ describe('路由守卫逻辑', () => {
         backendModeEnabled: true,
         hasPendingAuthSession: false,
       }
-      const redirect = simulateGuard('/home', { requiresAuth: false }, authState)
-      expect(redirect).toBe('/login')
+      for (const path of ['/', '/home', '/pricing', '/console', '/docs', '/models', '/faq', '/privacy', '/terms', '/cookies']) {
+        const redirect = simulateGuard(path, { requiresAuth: false }, authState)
+        expect(redirect).toBeNull()
+      }
     })
 
     it('unauthenticated: /login is allowed', () => {
@@ -402,7 +417,7 @@ describe('路由守卫逻辑', () => {
       expect(redirect).toBe('/admin/dashboard')
     })
 
-    it('non-admin authenticated: /dashboard redirects to /login', () => {
+    it('non-admin authenticated: /dashboard is allowed', () => {
       const authState: MockAuthState = {
         isAuthenticated: true,
         isAdmin: false,
@@ -411,10 +426,10 @@ describe('路由守卫逻辑', () => {
         hasPendingAuthSession: false,
       }
       const redirect = simulateGuard('/dashboard', {}, authState)
-      expect(redirect).toBe('/login')
+      expect(redirect).toBeNull()
     })
 
-    it('non-admin authenticated: /login is allowed (no redirect loop)', () => {
+    it('non-admin authenticated: /login redirects to user dashboard', () => {
       const authState: MockAuthState = {
         isAuthenticated: true,
         isAdmin: false,
@@ -423,7 +438,19 @@ describe('路由守卫逻辑', () => {
         hasPendingAuthSession: false,
       }
       const redirect = simulateGuard('/login', { requiresAuth: false }, authState)
-      expect(redirect).toBeNull()
+      expect(redirect).toBe('/dashboard')
+    })
+
+    it('non-admin authenticated: /admin/dashboard redirects to user dashboard', () => {
+      const authState: MockAuthState = {
+        isAuthenticated: true,
+        isAdmin: false,
+        isSimpleMode: false,
+        backendModeEnabled: true,
+        hasPendingAuthSession: false,
+      }
+      const redirect = simulateGuard('/admin/dashboard', { requiresAdmin: true }, authState)
+      expect(redirect).toBe('/dashboard')
     })
 
     it('non-admin authenticated: /key-usage is allowed', () => {
