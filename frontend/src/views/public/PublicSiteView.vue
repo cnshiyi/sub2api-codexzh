@@ -45,6 +45,7 @@
 
         <div class="hidden items-center gap-8 text-sm font-medium text-slate-700 lg:flex">
           <router-link to="/" :class="navLinkClass('/')">首页</router-link>
+          <router-link to="/features" :class="navLinkClass('/features')">功能</router-link>
           <router-link to="/docs" :class="navLinkClass('/docs')">教程</router-link>
           <router-link to="/pricing" :class="navLinkClass('/pricing')">定价</router-link>
           <router-link to="/console" :class="navLinkClass('/console')">控制台</router-link>
@@ -110,9 +111,13 @@
         </button>
       </nav>
 
-      <div v-if="isMenuOpen" class="border-t border-orange-100 bg-white px-4 py-4 lg:hidden">
-        <div class="flex flex-col gap-1">
+      <div
+        v-if="isMenuOpen"
+        class="fixed inset-x-0 top-16 z-50 border-t border-orange-100 bg-white px-4 py-4 shadow-2xl shadow-orange-950/[0.08] lg:hidden"
+      >
+        <div class="mx-auto flex max-h-[calc(100vh-4rem)] max-w-7xl flex-col gap-1 overflow-y-auto pb-4">
           <router-link to="/" :class="mobileNavLinkClass('/')" @click="isMenuOpen = false">首页</router-link>
+          <router-link to="/features" :class="mobileNavLinkClass('/features')" @click="isMenuOpen = false">功能</router-link>
           <router-link to="/docs" :class="mobileNavLinkClass('/docs')" @click="isMenuOpen = false">教程</router-link>
           <router-link to="/pricing" :class="mobileNavLinkClass('/pricing')" @click="isMenuOpen = false">定价</router-link>
           <router-link to="/console" :class="mobileNavLinkClass('/console')" @click="isMenuOpen = false">控制台</router-link>
@@ -630,15 +635,52 @@
         </div>
       </section>
 
+      <section v-else-if="pageKind === 'features'" class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <SectionHeading
+          eyebrow="功能"
+          title="强大功能，助力开发"
+          description="把 CodexZH 公开站的功能入口补成真实页面：用户能从这里继续跳到控制台、教程、模型和定价。"
+        />
+
+        <div class="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <article v-for="feature in featureCards" :key="feature.title" class="rounded-2xl border border-orange-100 bg-white p-6 shadow-lg shadow-orange-950/[0.04]">
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-[#d87757]">
+              <Icon :name="feature.icon" size="lg" />
+            </div>
+            <h2 class="mt-5 text-lg font-semibold text-slate-900">{{ feature.title }}</h2>
+            <p class="mt-3 text-sm leading-6 text-slate-600">{{ feature.description }}</p>
+          </article>
+        </div>
+
+        <div class="mt-10 grid gap-6 lg:grid-cols-3">
+          <section v-for="block in featureFlowBlocks" :key="block.title" class="rounded-2xl border border-orange-100 bg-[#fffaf5] p-6">
+            <Icon :name="block.icon" size="lg" class="text-[#d87757]" />
+            <h2 class="mt-4 text-xl font-semibold text-slate-900">{{ block.title }}</h2>
+            <p class="mt-3 text-sm leading-6 text-slate-600">{{ block.description }}</p>
+            <router-link :to="block.to" class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#d87757]">
+              {{ block.action }}
+              <Icon name="arrowRight" size="sm" />
+            </router-link>
+          </section>
+        </div>
+      </section>
+
       <section v-else-if="pageKind === 'docs'" class="bg-white px-4 py-16 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-7xl">
           <SectionHeading
             eyebrow="教程"
-            title="从购买到客户端配置"
-            description="把用户最容易卡住的步骤写成可复制、可排错、能直接落地的配置文档。"
+            :title="docsPage.title"
+            :description="docsPage.description"
           />
 
-          <div class="mt-10 grid gap-4 md:grid-cols-3">
+          <div v-if="docsPage.backToDocs" class="mt-6">
+            <router-link to="/docs/getting-started" class="inline-flex items-center gap-2 rounded-xl border border-orange-100 bg-[#fffaf5] px-4 py-2 text-sm font-semibold text-[#d87757]">
+              <Icon name="arrowLeft" size="sm" />
+              返回文档中心
+            </router-link>
+          </div>
+
+          <div v-if="docsPage.quickCards" class="mt-10 grid gap-4 md:grid-cols-3">
             <article v-for="quick in docsQuickCards" :key="quick.title" class="rounded-2xl border border-orange-100 bg-[#fffaf5] p-5 shadow-lg shadow-orange-950/[0.04]">
               <Icon :name="quick.icon" size="lg" class="text-[#d87757]" />
               <h2 class="mt-4 text-base font-semibold text-slate-900">{{ quick.title }}</h2>
@@ -650,15 +692,15 @@
             <aside class="h-max rounded-2xl border border-orange-100 bg-[#fffaf5] p-5">
               <h2 class="text-sm font-semibold text-slate-900">文档目录</h2>
               <div class="mt-4 space-y-2">
-                <a v-for="section in docsSections" :key="section.id" :href="`#${section.id}`" class="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm text-slate-700 ring-1 ring-orange-100 hover:text-[#d87757]">
+                <router-link v-for="section in docsSections" :key="section.id" :to="section.route" class="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm text-slate-700 ring-1 ring-orange-100 hover:text-[#d87757]">
                   <Icon :name="section.icon" size="sm" />
                   {{ section.title }}
-                </a>
+                </router-link>
               </div>
             </aside>
 
             <div class="space-y-6">
-              <section v-for="section in docsSections" :id="section.id" :key="section.id" class="rounded-2xl border border-orange-100 bg-white p-6 shadow-lg shadow-orange-950/[0.04]">
+              <section v-for="section in visibleDocsSections" :id="section.id" :key="section.id" class="rounded-2xl border border-orange-100 bg-white p-6 shadow-lg shadow-orange-950/[0.04]">
                 <div class="flex items-center gap-3">
                   <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 text-[#d87757]">
                     <Icon :name="section.icon" size="md" />
@@ -689,7 +731,7 @@
             </div>
           </div>
 
-          <section class="mt-10 rounded-2xl border border-orange-100 bg-[#fffaf5] p-6">
+          <section v-if="docsPage.showConfigRows" class="mt-10 rounded-2xl border border-orange-100 bg-[#fffaf5] p-6">
             <div class="flex items-center gap-3">
               <Icon name="cog" size="lg" class="text-[#d87757]" />
               <h2 class="text-xl font-semibold text-slate-900">配置字段说明</h2>
@@ -708,7 +750,7 @@
             </div>
           </section>
 
-          <section class="mt-10 rounded-2xl border border-orange-100 bg-white p-6 shadow-lg shadow-orange-950/[0.04]">
+          <section v-if="docsPage.showClientMatrix" class="mt-10 rounded-2xl border border-orange-100 bg-white p-6 shadow-lg shadow-orange-950/[0.04]">
             <div class="flex items-center gap-3">
               <Icon name="terminal" size="lg" class="text-[#d87757]" />
               <h2 class="text-xl font-semibold text-slate-900">客户端接入矩阵</h2>
@@ -732,7 +774,7 @@
             </div>
           </section>
 
-          <div class="mt-10 grid gap-6 lg:grid-cols-2">
+          <div v-if="docsPage.showTroubleshootingGrid" class="mt-10 grid gap-6 lg:grid-cols-2">
             <section class="rounded-2xl border border-orange-100 bg-[#fffaf5] p-6">
               <div class="flex items-center gap-3">
                 <Icon name="questionCircle" size="lg" class="text-[#d87757]" />
@@ -938,6 +980,7 @@
           <h3 class="text-sm font-semibold text-slate-900">产品</h3>
           <ul class="mt-4 space-y-3 text-sm text-slate-500">
             <li><router-link to="/pricing" class="hover:text-[#d87757]">定价方案</router-link></li>
+            <li><router-link to="/features" class="hover:text-[#d87757]">功能介绍</router-link></li>
             <li><router-link to="/models" class="hover:text-[#d87757]">模型列表</router-link></li>
             <li><router-link to="/status" class="hover:text-[#d87757]">服务状态</router-link></li>
           </ul>
@@ -973,7 +1016,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineComponent, h, onMounted, ref, watch } from 'vue'
+import { computed, defineComponent, h, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'
 import Icon from '@/components/icons/Icon.vue'
@@ -1010,10 +1053,28 @@ const dashboardPath = computed(() => authStore.isAdmin ? '/admin/dashboard' : '/
 const currentYear = computed(() => new Date().getFullYear())
 const normalizedPublicPath = computed(() => {
   const path = route.path
-  if (path === '/home') return '/'
+  if (['/home', '/en'].includes(path)) return '/'
+  if (path === '/en/features') return '/features'
   if (['/en/pricing'].includes(path)) return '/pricing'
   if (['/en/console', '/dashboard-preview'].includes(path)) return '/console'
-  if (['/en/docs', '/tutorial', '/guide', '/getting-started', '/docs/getting-started', '/docs/sdk'].includes(path)) return '/docs'
+  if (
+    [
+      '/en/docs',
+      '/tutorial',
+      '/guide',
+      '/getting-started',
+      '/docs/getting-started',
+      '/docs/sdk',
+      '/docs/advanced',
+      '/docs/best-practices',
+      '/docs/team',
+      '/en/docs/getting-started',
+      '/en/docs/sdk',
+      '/en/docs/advanced',
+      '/en/docs/best-practices',
+      '/en/docs/team',
+    ].includes(path)
+  ) return '/docs'
   if (['/en/models'].includes(path)) return '/models'
   if (['/en/faq', '/support', '/help'].includes(path)) return '/faq'
   if (path === '/en/privacy') return '/privacy'
@@ -1025,6 +1086,7 @@ const activePath = computed(() => normalizedPublicPath.value)
 
 const pageKind = computed(() => {
   const path = normalizedPublicPath.value
+  if (path === '/features') return 'features'
   if (path === '/pricing') return 'pricing'
   if (path === '/console') return 'console'
   if (path === '/docs') return 'docs'
@@ -1036,6 +1098,80 @@ const pageKind = computed(() => {
   if (path === '/terms') return 'terms'
   if (path === '/cookies') return 'cookies'
   return 'home'
+})
+
+const docsPageSlug = computed(() => {
+  const path = route.path.replace(/^\/en/, '')
+  if (path === '/docs/sdk') return 'sdk'
+  if (path === '/docs/advanced') return 'advanced'
+  if (path === '/docs/best-practices') return 'best-practices'
+  if (path === '/docs/team') return 'team'
+  return 'getting-started'
+})
+
+const docsPage = computed(() => {
+  switch (docsPageSlug.value) {
+    case 'sdk':
+      return {
+        title: 'SDK 与客户端配置',
+        description: '集中说明 Codex CLI、VS Code 插件和 OpenAI SDK 的配置方式，用户能直接复制关键字段。',
+        sectionIds: ['codex-cli', 'vscode', 'sdk-openai'],
+        quickCards: false,
+        backToDocs: true,
+        showConfigRows: true,
+        showClientMatrix: true,
+        showTroubleshootingGrid: false,
+      }
+    case 'advanced':
+      return {
+        title: '高级配置',
+        description: '覆盖模型选择、额度账单、缓存、限流和多通道策略，面向已经跑通基础配置的用户。',
+        sectionIds: ['models', 'billing', 'advanced-routing'],
+        quickCards: false,
+        backToDocs: true,
+        showConfigRows: false,
+        showClientMatrix: false,
+        showTroubleshootingGrid: false,
+      }
+    case 'best-practices':
+      return {
+        title: '最佳实践',
+        description: '从 Key 隔离、预算控制、排错路径到上线检查，降低团队使用 AI 编程中转的风险。',
+        sectionIds: ['troubleshooting', 'best-practice-keys', 'best-practice-launch'],
+        quickCards: false,
+        backToDocs: true,
+        showConfigRows: false,
+        showClientMatrix: false,
+        showTroubleshootingGrid: true,
+      }
+    case 'team':
+      return {
+        title: '团队协作',
+        description: '适合负责人统一充值、分配成员 Key、查看调用记录和控制整体预算。',
+        sectionIds: ['team', 'team-budget', 'team-audit'],
+        quickCards: false,
+        backToDocs: true,
+        showConfigRows: false,
+        showClientMatrix: false,
+        showTroubleshootingGrid: false,
+      }
+    default:
+      return {
+        title: '从购买到客户端配置',
+        description: '把用户最容易卡住的步骤写成可复制、可排错、能直接落地的配置文档。',
+        sectionIds: ['quick-start', 'auto-script', 'codex-cli', 'vscode', 'models', 'troubleshooting', 'billing', 'team'],
+        quickCards: true,
+        backToDocs: false,
+        showConfigRows: true,
+        showClientMatrix: true,
+        showTroubleshootingGrid: true,
+      }
+  }
+})
+
+const visibleDocsSections = computed(() => {
+  const sectionIds = new Set(docsPage.value.sectionIds)
+  return docsSections.filter((section) => sectionIds.has(section.id))
 })
 
 const heroChips = ['强大功能，助力开发', '体验 AI 编程的革新力量', '控制台逐笔可查', '支持 Codex / Claude / Gemini']
@@ -1059,6 +1195,12 @@ const featureCards: Array<{ title: string; description: string; icon: IconName }
   { title: '透明额度计费', description: '按官方 Token 价格折算，缓存、输入、输出和费用都能在后台核对。', icon: 'calculator' },
   { title: '多账号调度', description: '账号池、速率限制、粘性会话和限流保护协同工作，保障高峰期可用性。', icon: 'server' },
   { title: '团队控制台', description: '统一管理成员、套餐、API Key、调用日志和充值订单，适合团队采购。', icon: 'users' },
+]
+
+const featureFlowBlocks: Array<{ title: string; description: string; action: string; to: string; icon: IconName }> = [
+  { title: '公开站到控制台', description: '首页、功能、定价、模型、FAQ 都能自然引导到登录和用户后台，普通用户进入新版控制台，管理员进入原生后台。', action: '查看控制台说明', to: '/console', icon: 'grid' },
+  { title: '文档到真实子页', description: 'CodexZH sitemap 中的 getting-started、sdk、advanced、best-practices、team 都会被前端路由接住。', action: '打开使用文档', to: '/docs/getting-started', icon: 'book' },
+  { title: '模型到配置方式', description: '模型卡片不再只是展示内容，可以继续跳到对应配置段落，让用户知道下一步怎么接入。', action: '查看模型列表', to: '/models', icon: 'cpu' },
 ]
 
 const snowflakes = Array.from({ length: 44 }, (_, index) => ({
@@ -1165,9 +1307,10 @@ const docsQuickCards: Array<{ title: string; description: string; icon: IconName
   { title: '排错路径明确', description: '按 401、503、流式中断、上下文超长、编码问题分场景处理。', icon: 'questionCircle' },
 ]
 
-const docsSections: Array<{ id: string; title: string; badge: string; description: string; steps: string[]; notes?: string[]; code?: string; icon: IconName }> = [
+const docsSections: Array<{ id: string; route: string; title: string; badge: string; description: string; steps: string[]; notes?: string[]; code?: string; icon: IconName }> = [
   {
     id: 'quick-start',
+    route: '/docs/getting-started',
     title: '快速开始',
     badge: 'Step 01',
     description: '适合第一次使用的用户：先登录控制台，再充值或兑换额度，最后生成自己的 API Key。',
@@ -1177,6 +1320,7 @@ const docsSections: Array<{ id: string; title: string; badge: string; descriptio
   },
   {
     id: 'auto-script',
+    route: '/docs/getting-started#auto-script',
     title: '一键脚本配置',
     badge: 'Recommended',
     description: '控制台可以按系统生成脚本，把 API Key、Base URL 和模型名写入默认配置位置。',
@@ -1190,6 +1334,7 @@ codex "hello"`,
   },
   {
     id: 'codex-cli',
+    route: '/docs/sdk#codex-cli',
     title: 'Codex CLI 配置',
     badge: 'Step 02',
     description: '把平台 API Key 写入 Codex CLI 配置，让 CLI 请求走中转站兼容接口。',
@@ -1203,6 +1348,7 @@ codex "帮我检查这个项目的路由配置"`,
   },
   {
     id: 'vscode',
+    route: '/docs/sdk#vscode',
     title: 'VS Code 插件配置',
     badge: 'Step 03',
     description: '适合使用官方插件或兼容插件的用户，把模型、Key 和接口地址填入插件设置。',
@@ -1216,7 +1362,29 @@ codex "帮我检查这个项目的路由配置"`,
     notes: ['不同插件字段名可能不同，核心是 base URL、API Key、model 三项。'],
   },
   {
+    id: 'sdk-openai',
+    route: '/docs/sdk#sdk-openai',
+    title: 'OpenAI SDK 接入',
+    badge: 'SDK',
+    description: '自建应用可以直接使用 OpenAI 兼容 SDK，把 baseURL 指向平台接口即可。',
+    icon: 'terminal',
+    steps: ['在控制台创建专用 API Key。', '把 SDK 的 baseURL 设置为平台 /v1 地址。', '模型名使用控制台模型页展示的别名。', '业务日志保留 request id，方便在使用记录中反查。'],
+    code: `import OpenAI from "openai"
+
+const client = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+  baseURL: "https://api.example.com/v1"
+})
+
+const result = await client.chat.completions.create({
+  model: "gpt-5.5-codex",
+  messages: [{ role: "user", content: "检查这个路由配置" }]
+})`,
+    notes: ['生产环境不要把 API Key 写死在前端代码里。', '遇到 404 model_not_found，先回到模型页复制模型名。'],
+  },
+  {
     id: 'models',
+    route: '/docs/advanced#models',
     title: '模型选择建议',
     badge: 'Models',
     description: '不同模型适合不同任务，公开模型页和控制台模型列表应保持一致。',
@@ -1226,6 +1394,7 @@ codex "帮我检查这个项目的路由配置"`,
   },
   {
     id: 'troubleshooting',
+    route: '/docs/best-practices#troubleshooting',
     title: '常见报错排查',
     badge: 'Help',
     description: '把最常见的 401、503、流式中断、上下文超长等问题前置，减少用户卡在配置阶段。',
@@ -1235,6 +1404,7 @@ codex "帮我检查这个项目的路由配置"`,
   },
   {
     id: 'billing',
+    route: '/docs/advanced#billing',
     title: '额度与账单',
     badge: 'Billing',
     description: '说明余额、兑换码、加油包和调用明细之间的关系，帮助用户自己核算费用。',
@@ -1243,13 +1413,64 @@ codex "帮我检查这个项目的路由配置"`,
     notes: ['账单页应展示原始 Tokens 和折算费用，避免只展示扣款结果。'],
   },
   {
+    id: 'advanced-routing',
+    route: '/docs/advanced#advanced-routing',
+    title: '多通道与限流策略',
+    badge: 'Routing',
+    description: '把上游账号池、模型映射、失败降级和限流规则拆开配置，避免一个通道异常影响所有用户。',
+    icon: 'server',
+    steps: ['按模型能力建立不同分组，例如 Codex、Claude、Gemini。', '为每个分组配置账号池、代理线路和健康检查。', '对高消耗 Key 设置 RPM、TPM、日预算或周预算。', '当某个上游失败率升高时，优先降级到备用通道。'],
+    notes: ['公开模型名应保持稳定，真实上游模型可以在后台切换。', '用户侧只展示必要状态，管理员后台保留完整账号和错误详情。'],
+  },
+  {
     id: 'team',
+    route: '/docs/team',
     title: '团队成员使用',
     badge: 'Team',
     description: '适合公司负责人统一充值、给成员分配 Key，并查看每位成员的使用情况。',
     icon: 'users',
     steps: ['负责人在团队页添加成员邮箱。', '为成员分配额度或单独创建 Key。', '成员使用自己的 Key 调用。', '负责人查看成员消费、余额变化和调用排行。'],
     notes: ['成员 Key 应单独轮换，避免多人共享同一个 Key 导致无法追踪责任。'],
+  },
+  {
+    id: 'best-practice-keys',
+    route: '/docs/best-practices#best-practice-keys',
+    title: 'Key 隔离实践',
+    badge: 'Practice',
+    description: '每个项目、成员和环境都应该使用独立 Key，避免泄露后无法定位和回收。',
+    icon: 'key',
+    steps: ['生产、测试、本地开发分别创建 Key。', '给每个 Key 设置名称、备注和预算上限。', '成员离职或项目结束后立即停用对应 Key。', '不要把 Key 写入仓库、截图、日志或公开文档。'],
+    notes: ['控制台应优先提供复制和轮换入口，而不是让用户手动拼接配置。'],
+  },
+  {
+    id: 'best-practice-launch',
+    route: '/docs/best-practices#best-practice-launch',
+    title: '上线前检查',
+    badge: 'Checklist',
+    description: '上线前确认充值、模型、Key、日志和告警都能闭环，减少正式使用时的售后压力。',
+    icon: 'badge',
+    steps: ['创建测试 Key 并完成一次真实调用。', '确认使用记录能看到模型、Tokens、费用和错误。', '确认余额不足、限流、模型不存在等错误提示明确。', '确认管理员能看到通道健康和账号池状态。'],
+    notes: ['不要只测首页，登录后的 Key、用量、渠道状态也要逐页点过。'],
+  },
+  {
+    id: 'team-budget',
+    route: '/docs/team#team-budget',
+    title: '团队预算分配',
+    badge: 'Budget',
+    description: '负责人统一充值后，可以按项目、成员或 Key 分配预算，避免单个任务消耗全部余额。',
+    icon: 'calculator',
+    steps: ['先为团队建立统一余额池。', '按成员或项目创建专用 Key。', '为每个 Key 设置周限额或日限额。', '定期查看调用排行，调整额度分配。'],
+    notes: ['预算策略应优先保护生产任务，实验性任务使用更低限额。'],
+  },
+  {
+    id: 'team-audit',
+    route: '/docs/team#team-audit',
+    title: '团队审计与追踪',
+    badge: 'Audit',
+    description: '团队使用时最重要的是可追踪：知道谁在什么时间用哪个模型、花了多少额度。',
+    icon: 'document',
+    steps: ['要求成员使用个人或项目 Key。', '调用记录保留模型、Tokens、费用和时间。', '异常消耗先按 Key 定位，再看成员和项目。', '管理员操作余额、套餐和通道时保留审计记录。'],
+    notes: ['多人共用同一个 Key 会让账单解释和风险追踪变得困难。'],
   },
 ]
 
@@ -1412,6 +1633,12 @@ function scrollToId(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
+function closeMenuOnDesktop() {
+  if (window.innerWidth >= 1024) {
+    isMenuOpen.value = false
+  }
+}
+
 watch(() => route.path, () => {
   isMenuOpen.value = false
 })
@@ -1422,6 +1649,12 @@ onMounted(() => {
   if (!appStore.publicSettingsLoaded) {
     appStore.fetchPublicSettings()
   }
+  closeMenuOnDesktop()
+  window.addEventListener('resize', closeMenuOnDesktop)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', closeMenuOnDesktop)
 })
 
 const SectionHeading = defineComponent({

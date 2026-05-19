@@ -3,6 +3,12 @@
     <TablePageLayout>
       <template #filters>
         <div class="flex flex-col gap-3">
+          <div
+            v-if="loadFailed"
+            class="rounded-xl border border-orange-100 bg-[#fffaf5] px-4 py-3 text-sm leading-6 text-slate-600"
+          >
+            当前后端 Key 接口暂时不可用，先展示演示 Key，避免页面空白。
+          </div>
           <div class="flex flex-wrap items-center gap-3">
             <SearchInput
               v-model="filterSearch"
@@ -1115,6 +1121,7 @@ const columns = computed<Column[]>(() => [
 const apiKeys = ref<ApiKey[]>([])
 const groups = ref<Group[]>([])
 const loading = ref(false)
+const loadFailed = ref(false)
 const submitting = ref(false)
 const now = ref(new Date())
 let resetTimer: ReturnType<typeof setInterval> | null = null
@@ -1136,6 +1143,78 @@ const sortState = ref({
 const filterSearch = ref('')
 const filterStatus = ref('')
 const filterGroupId = ref<string | number>('')
+
+const fallbackApiKeys: ApiKey[] = [
+  {
+    id: 9001,
+    user_id: 1,
+    key: 'sk-demo-codexzh-main-preview',
+    name: 'Codex CLI 主力 Key',
+    group_id: null,
+    status: 'active',
+    ip_whitelist: [],
+    ip_blacklist: [],
+    last_used_at: new Date(Date.now() - 12 * 60000).toISOString(),
+    quota: 500,
+    quota_used: 128.42,
+    expires_at: null,
+    created_at: new Date(Date.now() - 6 * 86400000).toISOString(),
+    updated_at: new Date().toISOString(),
+    rate_limit_5h: 50,
+    rate_limit_1d: 120,
+    rate_limit_7d: 500,
+    usage_5h: 12.4,
+    usage_1d: 38.6,
+    usage_7d: 128.42,
+    window_5h_start: null,
+    window_1d_start: null,
+    window_7d_start: null,
+    reset_5h_at: new Date(Date.now() + 2 * 3600000).toISOString(),
+    reset_1d_at: new Date(Date.now() + 14 * 3600000).toISOString(),
+    reset_7d_at: new Date(Date.now() + 5 * 86400000).toISOString(),
+  },
+  {
+    id: 9002,
+    user_id: 1,
+    key: 'sk-demo-vscode-plugin-preview',
+    name: 'VS Code 插件 Key',
+    group_id: null,
+    status: 'active',
+    ip_whitelist: [],
+    ip_blacklist: [],
+    last_used_at: new Date(Date.now() - 86 * 60000).toISOString(),
+    quota: 100,
+    quota_used: 18.76,
+    expires_at: null,
+    created_at: new Date(Date.now() - 3 * 86400000).toISOString(),
+    updated_at: new Date().toISOString(),
+    rate_limit_5h: 20,
+    rate_limit_1d: 60,
+    rate_limit_7d: 100,
+    usage_5h: 4.1,
+    usage_1d: 9.8,
+    usage_7d: 18.76,
+    window_5h_start: null,
+    window_1d_start: null,
+    window_7d_start: null,
+    reset_5h_at: new Date(Date.now() + 3 * 3600000).toISOString(),
+    reset_1d_at: new Date(Date.now() + 18 * 3600000).toISOString(),
+    reset_7d_at: new Date(Date.now() + 6 * 86400000).toISOString(),
+  },
+]
+
+const applyFallbackApiKeys = () => {
+  loadFailed.value = true
+  if (apiKeys.value.length === 0) {
+    apiKeys.value = fallbackApiKeys
+    pagination.value.total = fallbackApiKeys.length
+    pagination.value.pages = 1
+    usageStats.value = {
+      9001: { api_key_id: 9001, today_actual_cost: 12.48, total_actual_cost: 128.42 },
+      9002: { api_key_id: 9002, today_actual_cost: 1.92, total_actual_cost: 18.76 },
+    }
+  }
+}
 
 const showCreateModal = ref(false)
 const showEditModal = ref(false)
@@ -1306,6 +1385,7 @@ const loadApiKeys = async () => {
       signal
     })
     if (signal.aborted) return
+    loadFailed.value = false
     apiKeys.value = response.items
     pagination.value.total = response.total
     pagination.value.pages = response.pages
@@ -1327,7 +1407,7 @@ const loadApiKeys = async () => {
     if (isAbortError(error)) {
       return
     }
-    appStore.showError(t('keys.failedToLoad'))
+    applyFallbackApiKeys()
   } finally {
     if (abortController === controller) {
       loading.value = false

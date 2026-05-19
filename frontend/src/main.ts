@@ -6,6 +6,8 @@ import i18n, { initI18n } from './i18n'
 import { useAppStore } from '@/stores/app'
 import './style.css'
 
+const ROUTER_READY_TIMEOUT_MS = 3000
+
 function initThemeClass() {
   const savedTheme = localStorage.getItem('theme')
   const shouldUseDark =
@@ -37,9 +39,17 @@ async function bootstrap() {
   app.use(router)
   app.use(i18n)
 
-  // 等待路由器完成初始导航后再挂载，避免竞态条件导致的空白渲染
-  await router.isReady()
+  // Route readiness can be delayed by stale auth state or a slow backend call.
+  // Mount after a short grace period so the shell never stays blank.
+  await Promise.race([
+    router.isReady(),
+    new Promise<void>((resolve) => {
+      window.setTimeout(resolve, ROUTER_READY_TIMEOUT_MS)
+    }),
+  ])
   app.mount('#app')
 }
 
-bootstrap()
+bootstrap().catch((error) => {
+  console.error('Failed to bootstrap app:', error)
+})

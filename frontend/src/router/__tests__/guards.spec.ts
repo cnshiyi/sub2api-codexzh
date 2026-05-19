@@ -79,7 +79,7 @@ function simulateGuard(
       return getDefaultDashboardPath(authState.isAdmin)
     }
     if (authState.backendModeEnabled && !authState.isAuthenticated) {
-      const publicSitePaths = ['/', '/home', '/pricing', '/en/pricing', '/console', '/en/console', '/dashboard-preview', '/docs', '/en/docs', '/tutorial', '/guide', '/getting-started', '/docs/getting-started', '/docs/sdk', '/models', '/en/models', '/faq', '/en/faq', '/support', '/help', '/status', '/contact', '/privacy', '/en/privacy', '/terms', '/en/terms', '/cookies', '/en/cookies']
+      const publicSitePaths = ['/', '/home', '/en', '/features', '/en/features', '/pricing', '/en/pricing', '/console', '/en/console', '/dashboard-preview', '/docs', '/en/docs', '/tutorial', '/guide', '/getting-started', '/docs/getting-started', '/docs/sdk', '/docs/advanced', '/docs/best-practices', '/docs/team', '/en/docs/getting-started', '/en/docs/sdk', '/en/docs/advanced', '/en/docs/best-practices', '/en/docs/team', '/models', '/en/models', '/faq', '/en/faq', '/support', '/help', '/status', '/contact', '/privacy', '/en/privacy', '/terms', '/en/terms', '/cookies', '/en/cookies']
       const allowed = ['/login', '/key-usage', '/setup', '/payment/result', '/payment/airwallex', '/legal']
       const callbackPaths = [
         '/auth/callback',
@@ -133,7 +133,7 @@ function simulateGuard(
   // Backend mode: admin gets full access, non-admin users use the user console.
   if (authState.backendModeEnabled) {
     if (!authState.isAuthenticated) {
-      const publicSitePaths = ['/', '/home', '/pricing', '/en/pricing', '/console', '/en/console', '/dashboard-preview', '/docs', '/en/docs', '/tutorial', '/guide', '/getting-started', '/docs/getting-started', '/docs/sdk', '/models', '/en/models', '/faq', '/en/faq', '/support', '/help', '/status', '/contact', '/privacy', '/en/privacy', '/terms', '/en/terms', '/cookies', '/en/cookies']
+      const publicSitePaths = ['/', '/home', '/en', '/features', '/en/features', '/pricing', '/en/pricing', '/console', '/en/console', '/dashboard-preview', '/docs', '/en/docs', '/tutorial', '/guide', '/getting-started', '/docs/getting-started', '/docs/sdk', '/docs/advanced', '/docs/best-practices', '/docs/team', '/en/docs/getting-started', '/en/docs/sdk', '/en/docs/advanced', '/en/docs/best-practices', '/en/docs/team', '/models', '/en/models', '/faq', '/en/faq', '/support', '/help', '/status', '/contact', '/privacy', '/en/privacy', '/terms', '/en/terms', '/cookies', '/en/cookies']
       const allowed = ['/login', '/key-usage', '/setup', '/payment/result', '/payment/airwallex', '/legal']
       const callbackPaths = [
         '/auth/callback',

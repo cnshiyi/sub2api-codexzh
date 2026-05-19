@@ -29,12 +29,22 @@ const routes: RouteRecordRaw[] = [
   // ==================== Public Routes ====================
   {
     path: '/',
-    alias: '/home',
+    alias: ['/home', '/en'],
     name: 'PublicHome',
     component: () => import('@/views/public/PublicSiteView.vue'),
     meta: {
       requiresAuth: false,
       title: 'Home'
+    }
+  },
+  {
+    path: '/features',
+    alias: '/en/features',
+    name: 'PublicFeatures',
+    component: () => import('@/views/public/PublicSiteView.vue'),
+    meta: {
+      requiresAuth: false,
+      title: 'Features'
     }
   },
   {
@@ -59,7 +69,22 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/docs',
-    alias: ['/en/docs', '/tutorial', '/guide', '/getting-started', '/docs/getting-started', '/docs/sdk'],
+    alias: [
+      '/en/docs',
+      '/tutorial',
+      '/guide',
+      '/getting-started',
+      '/docs/getting-started',
+      '/docs/sdk',
+      '/docs/advanced',
+      '/docs/best-practices',
+      '/docs/team',
+      '/en/docs/getting-started',
+      '/en/docs/sdk',
+      '/en/docs/advanced',
+      '/en/docs/best-practices',
+      '/en/docs/team'
+    ],
     name: 'PublicDocs',
     component: () => import('@/views/public/PublicSiteView.vue'),
     meta: {
@@ -766,6 +791,9 @@ let routePrefetch: ReturnType<typeof useRoutePrefetch> | null = null
 const BACKEND_MODE_PUBLIC_SITE_PATHS = [
   '/',
   '/home',
+  '/en',
+  '/features',
+  '/en/features',
   '/pricing',
   '/en/pricing',
   '/console',
@@ -778,6 +806,14 @@ const BACKEND_MODE_PUBLIC_SITE_PATHS = [
   '/getting-started',
   '/docs/getting-started',
   '/docs/sdk',
+  '/docs/advanced',
+  '/docs/best-practices',
+  '/docs/team',
+  '/en/docs/getting-started',
+  '/en/docs/sdk',
+  '/en/docs/advanced',
+  '/en/docs/best-practices',
+  '/en/docs/team',
   '/models',
   '/en/models',
   '/faq',

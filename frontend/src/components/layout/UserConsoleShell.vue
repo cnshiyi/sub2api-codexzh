@@ -113,14 +113,24 @@
             <h1 class="mt-1 text-2xl font-bold tracking-normal text-slate-900">{{ pageTitle }}</h1>
             <p v-if="pageDescription" class="mt-1 text-sm leading-6 text-slate-500">{{ pageDescription }}</p>
           </div>
-          <div class="grid grid-cols-2 gap-3 sm:min-w-[320px]">
+          <div class="grid grid-cols-1 gap-3 sm:min-w-[360px] sm:grid-cols-2">
             <div class="rounded-xl bg-[#fffaf5] px-4 py-3 ring-1 ring-orange-100">
               <p class="text-xs text-slate-500">余额</p>
               <p class="mt-1 text-xl font-bold text-[#d87757]">${{ userBalance }}</p>
             </div>
-            <router-link to="/keys" class="rounded-xl bg-[#0b1020] px-4 py-3 text-white transition hover:brightness-110">
-              <p class="text-xs text-slate-400">下一步</p>
-              <p class="mt-1 text-sm font-semibold">创建 API Key</p>
+            <router-link
+              to="/keys"
+              class="group rounded-xl border border-orange-100 bg-white px-4 py-3 text-slate-700 transition hover:border-[#d87757]/30 hover:bg-orange-50"
+            >
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-xs text-slate-500">快捷入口</p>
+                  <p class="mt-1 text-sm font-semibold text-slate-900">创建 API Key</p>
+                </div>
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-orange-50 text-[#d87757] transition group-hover:bg-white">
+                  <Icon name="key" size="sm" />
+                </span>
+              </div>
             </router-link>
           </div>
         </section>
@@ -149,6 +159,7 @@ const authStore = useAuthStore()
 const mobileOpen = ref(false)
 const userMenuOpen = ref(false)
 const menuRef = ref<HTMLElement | null>(null)
+let hadDarkClass = false
 
 const user = computed(() => authStore.user)
 const siteName = computed(() => appStore.siteName || appStore.cachedPublicSettings?.site_name || 'Sub2API')
@@ -204,10 +215,13 @@ function handleClickOutside(event: MouseEvent) {
 }
 
 onMounted(() => {
+  hadDarkClass = document.documentElement.classList.contains('dark')
+  document.documentElement.classList.remove('dark')
   document.addEventListener('click', handleClickOutside)
 })
 
 onBeforeUnmount(() => {
+  if (hadDarkClass) document.documentElement.classList.add('dark')
   document.removeEventListener('click', handleClickOutside)
 })
 </script>
